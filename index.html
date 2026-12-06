@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>
+Allocation & Pullout Logger
+</title>
+
+<link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+<div id="toastContainer"></div>
+
+<div class="header">
+
+<h2>
+i-HS Allocation & Pullout Logger
+</h2>
+
+</div>
+
+<div class="tabs">
+
+<button class="activeTab"
+onclick="showTab(event,'dashboardTab')">
+Dashboard
+</button>
+
+<button onclick="showTab(event,'allocationTab')">
+Allocation
+</button>
+
+<button onclick="showTab(event,'pulloutTab')">
+Pullout
+</button>
+
+<button onclick="showTab(event,'reportsTab')">
+Reports
+</button>
+
+<button onclick="showTab(event,'adminTab')">
+Admin
+</button>
+
+<button onclick="showTab(event,'auditTab')">
+Audit Log
+</button>
+
+<div class="tabSpacer"></div>
+
+<div class="systemHealth">
+
+    <span class="healthLabel">
+
+        System Health:
+
+    </span>
+
+    <span id="systemHealthIndicator">
+
+        OK
+
+    </span>
+
+</div>
+
+<input
+type="file"
+id="restoreFileTop"
+accept=".json"
+style="display:none"
+onchange="restoreData(event)">
+
+<button
+class="utilityBtn"
+onclick="backupNow()">
+
+Backup
+
+</button>
+
+<button
+class="utilityBtn"
+onclick="document.getElementById('restoreFileTop').click()">
+
+Restore
+
+</button>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dashboardTab"
+class="tab active">
+
+<!-- Analytics Row -->
+
+<div>
+
+<!-- KPI Row -->
+
+<div class="dashboard">
+
+<div class="box">
+
+<h2 id="activeSuspensions">
+0
+</h2>
+
+Active Suspensions
+
+</div>
+
+<div class="box">
+
+<h2 id="activeMachines">
+0
+</h2>
+
+Active Machines
+
+</div>
+
+<div class="box">
+
+<h2 id="shiftAllocations">
+0
+</h2>
+
+Allocations This Shift
+
+</div>
+
+<div class="box">
+
+<h2 id="shiftPullouts">
+0
+</h2>
+
+Pullouts This Shift
+
+</div>
+
+<div class="box">
+
+    <h2 id="avgPerMachine">
+
+        0
+
+    </h2>
+
+    Avg Load / Machine
+
+</div>
+
+<div class="box">
+    <h2 id="avgPulloutPerMachine">
+        0
+    </h2>
+
+    Avg Pullout / Machine
+</div>
+
+<div class="box">
+
+     <h2 id="channelSummary">
+         0 / 0
+     </h2>
+
+     UP / DN
+
+    </div>
+
+</div>
+
+</div>
+
+<div class="dashboardGrid">
+
+    <div class="dashboardCardPanel">
+        <h3>Top Loaded Machines</h3>
+        <div id="machineChart"></div>
+    </div>
+
+<div class="dashboardCardPanel">
+
+    <div class="heatmapHeader">
+
+        <h3>Machine Allocation Heatmap</h3>
+
+        <div class="heatmapInfo">
+
+            ⓘ
+
+            <div class="heatmapTooltip">
+
+                <strong>Legend</strong>
+                <br><br>
+
+                🟡 Less than 21 allocated suspensions
+                <br>
+
+                🟢 Exactly 21 allocated suspensions
+                <br>
+
+                🔴 More than 21 allocated suspensions
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div
+    id="machineHeatmap"
+    class="machineHeatmap">
+    </div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ALLOCATION -->
+
+<div
+id="allocationTab"
+class="tab">
+
+    <div class="pulloutLayout">
+
+        <div class="card pulloutFormCard">
+
+            <h3>
+                Allocation
+            </h3>
+
+            <label>
+                Machine
+            </label>
+
+            <select
+            id="allocMachine">
+            </select>
+
+            <label>
+                Suspension Numbers
+            </label>
+
+            <textarea
+            id="allocSuspensions">
+            </textarea>
+            <p class="subText">Type or scan one suspension per line. Each must be approved in the masterlist for this machine.</p>
+
+            <button
+            class="btn"
+            onclick="saveAllocation()">
+
+                Allocate
+
+            </button>
+
+        </div>
+
+        <div class="card pulloutSummaryCard">
+
+        <div class="cardHeader">
+
+            <h3>
+                Active Allocations
+            </h3>
+
+	</div>
+
+            <button
+            class="btn refreshBtn"
+            onclick="showActiveAllocations()">
+
+                Refresh
+
+            </button>
+
+            <div class="tableScroll">
+
+                <table
+                id="activeAllocationTable">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Date / Time
+                            </th>
+
+                            <th>
+                                Machine
+                            </th>
+
+                            <th>
+                                Channel
+                            </th>
+
+                            <th>
+                                Suspension
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- PULLOUT -->
+
+<div id="pulloutTab" class="tab">
+
+    <div class="pulloutLayout">
+
+        <div class="card pulloutFormCard">
+
+            <h3>Pullout</h3>
+
+            <label>Batch No</label>
+            <input id="batchNo">
+
+            <label>Machine</label>
+            <select id="pulloutMachine"></select>
+
+            <label>Suspension Numbers</label>
+            <textarea id="pulloutSuspensions"></textarea>
+            <p class="subText">Type or scan one suspension per line. Each must be approved in the masterlist for this machine.</p>
+
+            <button
+            class="btn"
+            onclick="savePullout()">
+
+                Pullout
+
+            </button>
+
+        </div>
+
+        <div class="card pulloutSummaryCard">
+
+        <div class="cardHeader">
+
+            <h3>
+                Pullout Batch Summary
+            </h3>
+
+	</div>
+
+            <button
+            class="btn refreshBtn"
+            onclick="showPulloutSummary()">
+
+                Refresh
+
+            </button>
+
+            <div class="tableScroll">
+
+                <table
+                id="pulloutSummaryTable">
+
+                    <thead>
+                        <tr>
+                            <th>Batch No</th>
+                            <th>Machine</th>
+                            <th>Qty</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- REPORTS -->
+
+<div id="reportsTab" class="tab">
+
+<div class="card">
+
+    <h2>
+        Reports Dashboard
+    </h2>
+
+    <p class="subText">
+
+        Search suspension history -- allocations, pullouts,
+        and export filtered reports.
+
+    </p>
+
+</div>
+
+    <div class="reportTopRow">
+
+        <!-- LOOKUP CARD -->
+        <div class="card lookupCard">
+
+            <h3>Suspension Lookup</h3>
+
+            <div style="display:flex;gap:8px;width:100%;">
+
+                <input
+                    id="searchSuspension"
+                    placeholder="Suspension Number"
+                    style="flex:1;">
+
+                <button
+                    class="btn"
+                    onclick="searchSuspension()">
+
+                    Search
+
+                </button>
+
+            </div>
+
+        </div>
+
+<!-- FILTER CARD -->
+        <div class="card filterCard">
+
+            <div class="filterRow">
+
+                <div>
+                    <label>Suspension</label>
+                    <input
+                    id="filterSuspension"
+                    placeholder="Search Suspension">
+                </div>
+
+                <div>
+                    <label>Batch No</label>
+                    <input
+                    id="filterBatch"
+                    placeholder="Search Batch">
+                </div>
+
+		<div>
+		    <label>Machine</label>
+
+		    <select id="filterMachine">
+
+		        <option value="">
+		            ALL
+		        </option>
+
+		    </select>
+
+		</div>
+
+                <div>
+                    <label>Status</label>
+
+                    <select id="filterStatus">
+                        <option value="">ALL</option>
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="PULLED OUT">PULLED OUT</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Report Type</label>
+
+                    <select id="filterReportType">
+                        <option value="">ALL</option>
+                        <option value="ALLOCATION">Allocation</option>
+                        <option value="PULLOUT">Pullout</option>
+                        <option value="STATUS">Suspension Status</option>
+                    </select>
+                </div>
+
+<div class="filterButtonRow">
+
+    <button class="btn"
+    onclick="applyReportFilters()">
+    Apply
+    </button>
+
+    <button class="btn"
+    onclick="clearReportFilters()">
+    Clear
+    </button>
+
+    <button class="btn"
+    onclick="deleteSelectedRecord()">
+    Delete
+    </button>
+
+    <button class="btn"
+    onclick="exportFilteredReport()">
+    Export
+    </button>
+
+</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+<div class="card" id="statusCard">
+
+<h3>
+Suspension Status
+</h3>
+
+<div class="tableScroll">
+
+<table id="suspensionStatusTable">
+
+<thead>
+
+<tr>
+
+<th>Select</th>
+<th>Suspension</th>
+<th>Machine</th>
+<th>Status</th>
+<th>Batch No</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<div class="historyRow">
+
+<div 
+class="card"
+id="allocationCard">
+
+<h3>
+Allocation History
+</h3>
+
+<div class="tableScroll">
+
+<table id="allocationHistoryTable">
+
+<thead>
+
+<tr>
+
+<th>Select</th>
+<th>Date</th>
+<th>Machine</th>
+<th>Channel</th>
+<th>Suspension</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<div 
+class="card"
+id="pulloutCard">
+
+<h3>
+Pullout History
+</h3>
+
+<div class="tableScroll">
+
+<table id="pulloutHistoryTable">
+
+<thead>
+
+<tr>
+
+<th>Select</th>
+<th>Batch</th>
+<th>Date</th>
+<th>Machine</th>
+<th>Channel</th>
+<th>Suspension</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- AUDIT -->
+
+<div
+id="auditTab"
+class="tab">
+
+    <div class="card auditCard">
+
+        <h3>
+            Audit Log
+        </h3>
+
+    <div class="auditButtonRow">
+
+	<button class="btn refreshBtn"
+	onclick="showAuditLog()">
+	
+	Refresh
+
+	</button>
+
+	<button class="btn"
+	onclick="clearAuditLog()">
+	
+	Clear Log
+
+	</button>
+
+    </div>
+
+        <div class="tableScroll">
+
+            <table id="auditTable">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Timestamp
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                        <th>
+                            Details
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADMIN -->
+
+<div id="adminTab" class="tab">
+
+    <div class="pulloutLayout">
+
+        <!-- LEFT -->
+        <div class="card adminControlCard">
+
+            <h3>Admin Controls</h3>
+
+            <label>
+                Admin Password
+            </label>
+
+            <input
+                type="password"
+                id="adminPassword">
+
+            <button
+                class="btn"
+                onclick="saveAdminPassword()">
+
+                Save Password
+
+            </button>
+
+<p>
+    Storage Usage:
+    <span id="storageUsage">
+        -
+    </span>
+</p>
+
+<button
+class="btn"
+onclick="resetActiveData()">
+
+    Reset Active Data
+
+</button>
+
+<button
+class="btn deleteBtn"
+onclick="resetSystem()">
+
+Reset All Data
+
+</button>
+
+        </div>
+
+        <!-- RIGHT -->
+        <div class="card machineManagerCard">
+
+            <h3>
+                Manage Machines
+            </h3>
+
+<div class="machineLayout">
+
+    <div>
+
+        <label>Channel</label>
+
+        <select
+            id="machineChannel"
+            onchange="loadMachineList()">
+
+            <option value="UP">UP</option>
+            <option value="DN">DN</option>
+
+        </select>
+
+        <div
+            id="machineListBox"
+            class="machineListBox">
+
+        </div>
+
+    </div>
+
+    <div class="machineActions">
+
+        <label>
+            Machine Number
+        </label>
+
+        <input id="machineInput">
+
+        <button
+            class="btn"
+            onclick="addMachine()">
+
+            + Add Machine
+
+        </button>
+
+        <button
+            class="btn deleteBtn"
+            onclick="deleteMachine()">
+
+            Delete
+
+        </button>
+
+        <button
+            class="btn saveBtn"
+            onclick="saveMachineList()">
+
+            Save Data
+
+        </button>
+
+    </div>
+
+</div>
+        </div>
+
+    </div>
+
+    <div class="card masterlistCard" id="masterlistCard">
+
+        <h3>IHS Suspension Masterlist</h3>
+
+        <p class="subText">Only suspensions approved for the selected machine can be allocated or pulled out. Admin authorization is required to add or remove entries.</p>
+
+        <div class="masterlistForm">
+
+            <div>
+                <label for="masterlistMachine">Machine / Turbo</label>
+                <select id="masterlistMachine" onchange="loadMasterlist()"></select>
+
+                <label for="masterlistSearch">Search suspension</label>
+                <input id="masterlistSearch" type="search" oninput="loadMasterlist()" placeholder="Search suspension">
+            </div>
+
+            <div>
+                <label for="masterlistSuspensions">Approved Suspensions</label>
+                <textarea id="masterlistSuspensions" rows="5" placeholder="One suspension per line"></textarea>
+            </div>
+
+        </div>
+
+        <div class="buttonRow">
+            <button class="btn" onclick="addMasterlistEntries()">Add Approved Suspensions</button>
+            <button class="btn refreshBtn" onclick="loadMasterlist()">Refresh</button>
+            <button class="btn deleteBtn" onclick="removeSelectedMasterlist()">Remove Selected</button>
+        </div>
+
+        <p id="masterlistSummary" class="subText" aria-live="polite"></p>
+
+        <div class="tableScroll">
+            <table id="masterlistTable">
+                <thead>
+                    <tr>
+                    <th>
+                        <input
+                            type="checkbox"
+                            id="masterlistSelectAll"
+                            onchange="toggleMasterlistSelection(this)">
+                    </th>
+                    <th>Machine</th>
+                    <th>Suspension</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="card snapshotsCard" id="snapshotsCard">
+
+        <div class="cardHeader">
+
+            <h3>Backups / Snapshots</h3>
+
+        </div>
+
+        <p class="subText">
+
+            Automatic snapshots are taken at shift change and before
+            restores, resets and bulk deletes. They stay inside this browser.
+
+        </p>
+
+        <div class="buttonRow">
+
+            <button
+            class="btn"
+            onclick="createSnapshotManual()">
+
+                Create Snapshot
+
+            </button>
+
+            <button
+            class="btn refreshBtn"
+            onclick="loadSnapshots()">
+
+                Refresh
+
+            </button>
+
+        </div>
+
+        <p
+        class="subText"
+        id="snapshotSummary">
+
+            -
+
+        </p>
+
+        <div class="tableScroll">
+
+            <table id="snapshotsTable">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Date</th>
+
+                        <th>Reason</th>
+
+                        <th>Records A / H / P / L</th>
+
+                        <th>Size</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div
+id="editModal"
+class="modal">
+
+    <div class="modalContent">
+
+        <h3>Edit Record</h3>
+
+        <label>
+            Machine
+        </label>
+
+        <input id="editMachine">
+
+        <label>
+            Batch No
+        </label>
+
+        <input id="editBatch">
+
+        <label>
+            Suspension
+        </label>
+
+        <input id="editSuspension">
+
+        <div class="modalButtons">
+
+            <button
+            class="btn"
+            onclick="saveEdit()">
+
+                Save
+
+            </button>
+
+            <button
+            class="btn"
+            onclick="closeEditModal()">
+
+                Cancel
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div
+id="detailModal"
+class="modal">
+
+    <div class="modalContent">
+
+        <h3>
+            Suspension Details
+        </h3>
+
+        <div id="detailContent">
+        </div>
+
+        <div class="modalButtons">
+
+            <button
+            class="btn"
+            onclick="closeDetailModal()">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="footer">
+
+    Logger v1.0.0
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
